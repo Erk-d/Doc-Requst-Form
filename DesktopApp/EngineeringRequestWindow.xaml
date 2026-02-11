@@ -1,0 +1,201 @@
+<Window x:Class="DesktopApp.EngineeringRequestWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:DesktopApp"
+        mc:Ignorable="d"
+        Title="Engineering Work Request" Height="700" Width="1000">
+    <Grid Background="#BFD7ED"> <!-- Light Blue background similar to screenshot -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Header -->
+            <RowDefinition Height="Auto"/> <!-- Title -->
+            <RowDefinition Height="*"/>    <!-- Content -->
+            <RowDefinition Height="Auto"/> <!-- Footer -->
+        </Grid.RowDefinitions>
+
+        <Grid.Resources>
+            <Style TargetType="TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Margin" Value="0,0,10,10"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="FontSize" Value="14"/>
+            </Style>
+            <Style TargetType="TextBox">
+                <Setter Property="Height" Value="25"/>
+                <Setter Property="Margin" Value="0,0,0,10"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+            </Style>
+        </Grid.Resources>
+
+        <!-- Header: Logo -->
+        <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,10,0,5">
+             <!-- Placeholder for Dwyer Omega Logo -->
+            <TextBlock Text="DwyerOmega" FontSize="36" FontWeight="ExtraBold" FontStyle="Italic" Foreground="#003366" HorizontalAlignment="Center"/>
+
+        </StackPanel>
+
+        <!-- Title Banner -->
+        <Border Grid.Row="1" Background="#003366" Margin="50,0,50,20" CornerRadius="5" Padding="5">
+            <TextBlock Text="ENGINEERING WORK REQUEST" Foreground="White" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center"/>
+        </Border>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="2" Margin="40,0,40,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.2*"/> <!-- Left Labels/Fields -->
+                <ColumnDefinition Width="20"/> <!-- Spacer -->
+                <ColumnDefinition Width="1.5*"/> <!-- Right Labels/Fields -->
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Column -->
+            <Grid Grid.Column="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> <!-- EWR# -->
+                    <RowDefinition Height="Auto"/> <!-- CO# -->
+                    <RowDefinition Height="Auto"/> <!-- Dev# -->
+                    <RowDefinition Height="Auto"/> <!-- Customer -->
+                    <RowDefinition Height="Auto"/> <!-- Requested By -->
+                    <RowDefinition Height="Auto"/> <!-- Log In Date -->
+                    <RowDefinition Height="Auto"/> <!-- Date Needed -->
+                </Grid.RowDefinitions>
+
+
+
+                <!-- EWR # -->
+                <TextBlock Text="EWR #:" Grid.Row="0" Grid.Column="0" FontSize="18" FontWeight="Bold"/>
+                <Border Grid.Row="0" Grid.Column="1" Background="Blue" Margin="0,0,0,10" Height="30" Width="120" HorizontalAlignment="Left">
+                     <TextBlock x:Name="txtEwrNumber" Text="5491" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+
+                <!-- CO # -->
+                <TextBlock Text="CO #:" Grid.Row="1" Grid.Column="0"/>
+                <TextBox x:Name="txtCoNumber" Grid.Row="1" Grid.Column="1"/>
+
+                <!-- DEV # -->
+                <TextBlock Text="DEV #:" Grid.Row="2" Grid.Column="0"/>
+                <TextBox x:Name="txtDevNumber" Grid.Row="2" Grid.Column="1"/>
+
+                <!-- Customer -->
+                <TextBlock Text="CUSTOMER:" Grid.Row="3" Grid.Column="0"/>
+                <TextBox x:Name="txtCustomer" Grid.Row="3" Grid.Column="1"/>
+
+                <!-- Requested By -->
+                <TextBlock Text="REQUESTED BY:" Grid.Row="4" Grid.Column="0"/>
+                <TextBox x:Name="txtRequestedBy" Grid.Row="4" Grid.Column="1"/>
+
+                <!-- Log In Date -->
+                <TextBlock Text="LOG IN DATE:" Grid.Row="5" Grid.Column="0"/>
+                <DatePicker x:Name="dpLogInDate" Grid.Row="5" Grid.Column="1" Margin="0,0,0,10" HorizontalAlignment="Left" Width="150"/>
+
+                <!-- Date Needed -->
+                <TextBlock Text="DATE NEEDED:" Grid.Row="6" Grid.Column="0"/>
+                <DatePicker x:Name="dpDateNeeded" Grid.Row="6" Grid.Column="1" Margin="0,0,0,10" HorizontalAlignment="Left" Width="150"/>
+            </Grid>
+
+            <!-- Right Column -->
+            <Grid Grid.Column="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> <!-- Model -->
+                    <RowDefinition Height="Auto"/> <!-- Line -->
+                    <RowDefinition Height="Auto"/> <!-- Description -->
+                    <RowDefinition Height="Auto"/> <!-- Charge -->
+                    <RowDefinition Height="Auto"/> <!-- Task Label -->
+                    <RowDefinition Height="*"/>    <!-- Task Description Box -->
+                </Grid.RowDefinitions>
+
+
+
+                <!-- Model # -->
+                <TextBlock Text="MODEL #:" Grid.Row="0" Grid.Column="0"/>
+                <TextBox x:Name="txtModel" Grid.Row="0" Grid.Column="1"/>
+
+                <!-- Line # -->
+                <TextBlock Text="LINE #:" Grid.Row="1" Grid.Column="0"/>
+                <TextBox x:Name="txtLine" Grid.Row="1" Grid.Column="1"/>
+
+                <!-- Description -->
+                <TextBlock Text="* DESCRIPTION:" Grid.Row="2" Grid.Column="0"/>
+                <TextBox x:Name="txtDescription" Grid.Row="2" Grid.Column="1"/>
+
+                <!-- Charge # -->
+                <TextBlock Text="CHARGE #:" Grid.Row="3" Grid.Column="0"/>
+                <TextBox x:Name="txtCharge" Grid.Row="3" Grid.Column="1"/>
+                
+                <!-- Task Description -->
+                <TextBlock Text="TASK DESCRIPTION" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,10,0,5"/>
+                <TextBox x:Name="txtTaskDescription" Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="Auto" VerticalContentAlignment="Top"/>
+            </Grid>
+        </Grid>
+
+        <!-- Footer -->
+        <Border Grid.Row="3" BorderBrush="White" BorderThickness="0,2,0,0" Margin="20,10,20,10" Padding="10">
+            <Grid>
+                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                 </Grid.ColumnDefinitions>
+                 
+                 <!-- Left Footer -->
+                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                     <TextBlock Text="ENGINEERING USE ONLY" Foreground="Blue" FontWeight="Bold" TextDecorations="Underline" Margin="0,0,0,10" Cursor="Hand"/>
+                     <Button Content="INCOMPLETE EWR REPORT" Background="LightGray" FontWeight="Bold" Padding="10,5" HorizontalAlignment="Left"/>
+                 </StackPanel>
+                 
+                 <!-- Right Footer -->
+                 <Grid Grid.Column="1">
+                     <Grid.ColumnDefinitions>
+                         <ColumnDefinition Width="Auto"/>
+                         <ColumnDefinition Width="*"/>
+                     </Grid.ColumnDefinitions>
+                     <Grid.RowDefinitions>
+                         <RowDefinition Height="Auto"/>
+                         <RowDefinition Height="Auto"/>
+                         <RowDefinition Height="Auto"/>
+                         <RowDefinition Height="Auto"/>
+                     </Grid.RowDefinitions>
+                     
+                     
+                     <!-- Assign To -->
+                     <TextBlock Text="ASSIGN TO:" Grid.Row="0" Grid.Column="0"/>
+                     <ComboBox Grid.Row="0" Grid.Column="1" Margin="0,0,0,10" Height="25">
+                         <ComboBoxItem Content="Unassigned"/>
+                         <ComboBoxItem Content="Engineer A"/>
+                         <ComboBoxItem Content="Engineer B"/>
+                     </ComboBox>
+                     
+                     <!-- Status Notes -->
+                     <TextBlock Text="STATUS NOTES:" Grid.Row="1" Grid.Column="0"/>
+                     <TextBox Grid.Row="1" Grid.Column="1" Margin="0,0,0,10" Height="25"/>
+                     
+                     <!-- Complete -->
+                     <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2">
+                         <Grid.ColumnDefinitions>
+                             <ColumnDefinition Width="Auto"/>
+                             <ColumnDefinition Width="Auto"/>
+                             <ColumnDefinition Width="*"/>
+                             <ColumnDefinition Width="Auto"/>
+                             <ColumnDefinition Width="100"/>
+                         </Grid.ColumnDefinitions>
+                         <TextBlock Text="COMPLETE?" Grid.Column="0" Margin="0,0,10,0"/>
+                         <CheckBox Grid.Column="1" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                         
+                         <TextBlock Text="DATE :" Grid.Column="3" Margin="0,0,10,0"/>
+                         <DatePicker Grid.Column="4"/>
+                     </Grid>
+
+                     <!-- Submit Button -->
+                     <Button x:Name="btnSubmit" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Content="Submit Request" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0" Padding="20,5" Background="#003366" Foreground="White" FontWeight="Bold" Click="btnSubmit_Click"/>
+                 </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

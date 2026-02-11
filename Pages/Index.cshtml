@@ -1,0 +1,140 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Engineering Request Portal</h2>
+
+    @if (Model.Message != null)
+    {
+        <div class="alert alert-info">@Model.Message</div>
+    }
+
+    <form method="post" enctype="multipart/form-data">
+        <!-- Header Info -->
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">Request Information</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="RequestTitle" class="form-label">Request Title <span class="text-danger">*</span></label>
+                        <input asp-for="RequestTitle" class="form-control" placeholder="Brief title for the request" required />
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label asp-for="PreparedBy" class="form-label">Prepared By <span class="text-danger">*</span></label>
+                        <input asp-for="PreparedBy" class="form-control" required />
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label asp-for="RequestDate" class="form-label">Date</label>
+                        <input asp-for="RequestDate" class="form-control" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ECN Specifics -->
+        <div class="card mb-3">
+            <div class="card-header">Document & Classification</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="DocumentAffected" class="form-label">Document Affected</label>
+                        <input asp-for="DocumentAffected" class="form-control" />
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label asp-for="Revision" class="form-label">Rev</label>
+                        <input asp-for="Revision" class="form-control" />
+                    </div>
+                     <div class="col-md-6 mb-3">
+                        <label asp-for="DescriptionFirstLine" class="form-label">Description (First Line)</label>
+                        <input asp-for="DescriptionFirstLine" class="form-control" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="RequestType" class="form-label">Type of Change <span class="text-danger">*</span></label>
+                        <select asp-for="RequestType" class="form-select" required>
+                            <option value="">Select Type...</option>
+                            <option value="ECN">ECN</option>
+                            <option value="Deviation">Deviation</option>
+                            <option value="Redline">Redline</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="AgencyClassification" class="form-label">Approval Agency Classification</label>
+                        <select asp-for="AgencyClassification" class="form-select">
+                            <option value="N/A">N/A</option>
+                            <option value="FAA/PMA">FAA/PMA</option>
+                            <option value="Major">Major</option>
+                            <option value="Minor">Minor</option>
+                            <option value="QAL-1">QAL-1</option>
+                            <option value="Type 0">Type 0</option>
+                            <option value="Type 1">Type 1</option>
+                            <option value="Type 2">Type 2</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details -->
+        <div class="card mb-3">
+            <div class="card-header">Change Details</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label asp-for="ReasonForChange" class="form-label">Reason for Change</label>
+                    <textarea asp-for="ReasonForChange" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="DescriptionOfChange" class="form-label">Description of Change <span class="text-danger">*</span></label>
+                    <textarea asp-for="DescriptionOfChange" class="form-control" rows="4" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Justification" class="form-label">Qualification/Certification Justification</label>
+                    <textarea asp-for="Justification" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Impact Analysis -->
+        <div class="card mb-3">
+            <div class="card-header">Impact Analysis (Check all that apply)</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 form-check"><input type="checkbox" class="form-check-input" asp-for="ImpactArtwork" /> <label class="form-check-label">Artwork</label></div>
+                    <div class="col-md-3 form-check"><input type="checkbox" class="form-check-input" asp-for="ImpactCustomerDrawing" /> <label class="form-check-label">Customer Drawing</label></div>
+                    <div class="col-md-3 form-check"><input type="checkbox" class="form-check-input" asp-for="ImpactProductCert" /> <label class="form-check-label">Product Certification</label></div>
+                    <div class="col-md-3 form-check"><input type="checkbox" class="form-check-input" asp-for="ImpactCNCFiles" /> <label class="form-check-label">CNC Files</label></div>
+                    <div class="col-md-3 form-check"><input type="checkbox" class="form-check-input" asp-for="ImpactOIS" /> <label class="form-check-label">OIS</label></div>
+                    <div class="col-md-3 form-check"><input type="checkbox" class="form-check-input" asp-for="ImpactProductManual" /> <label class="form-check-label">Product Manual</label></div>
+                    <div class="col-md-3 form-check"><input type="checkbox" class="form-check-input" asp-for="ImpactConfigurator" /> <label class="form-check-label">Configurator</label></div>
+                    <div class="col-md-3 form-check"><input type="checkbox" class="form-check-input" asp-for="ImpactPartMarking" /> <label class="form-check-label">Part Marking</label></div>
+                    <div class="col-md-3 form-check"><input type="checkbox" class="form-check-input" asp-for="ImpactWebsite" /> <label class="form-check-label">Website</label></div>
+                    <div class="col-md-3 form-check"><input type="checkbox" class="form-check-input" asp-for="ImpactSoftware" /> <label class="form-check-label">Associated Software</label></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Disposition & File -->
+        <div class="card mb-3">
+             <div class="card-header">Disposition & Attachments</div>
+             <div class="card-body">
+                 <div class="row mb-3">
+                     <div class="col-md-3"><label class="form-label">In Process:</label> <input asp-for="DispositionInProcess" class="form-control" /></div>
+                     <div class="col-md-3"><label class="form-label">On Order:</label> <input asp-for="DispositionOnOrder" class="form-control" /></div>
+                     <div class="col-md-3"><label class="form-label">Stores:</label> <input asp-for="DispositionStores" class="form-control" /></div>
+                     <div class="col-md-3"><label class="form-label">In Field:</label> <input asp-for="DispositionInField" class="form-control" /></div>
+                 </div>
+                 <div class="mb-3">
+                     <label asp-for="RedlineAttachment" class="form-label">Redline Attachment / Supporting File</label>
+                     <input asp-for="RedlineAttachment" type="file" class="form-control" />
+                     <div class="form-text text-muted">Upload any markup or supporting documentation.</div>
+                 </div>
+             </div>
+        </div>
+
+        <button type="submit" class="btn btn-success btn-lg">Submit Request</button>
+    </form>
+</div>

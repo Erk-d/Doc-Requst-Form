@@ -1,0 +1,342 @@
+﻿<Window x:Class="DesktopApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:DesktopApp"
+        mc:Ignorable="d"
+        Title="Engineering Request Form" Height="800" Width="1200" WindowState="Maximized">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Engineering Request Portal" FontSize="20" FontWeight="Bold" Margin="0,0,0,10"/>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,10,0">
+                
+                <!-- Header Section (Split Layout) -->
+                <Grid Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2.5*"/> <!-- Left: Logo, Title, Specs -->
+                        <ColumnDefinition Width="Auto"/> <!-- Separator -->
+                        <ColumnDefinition Width="1*"/>   <!-- Right: Request Info -->
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Side -->
+                    <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                        <!-- Placeholder Logo & Title -->
+                        <TextBlock Text="DwyerOmega" FontSize="36" FontWeight="Black" FontStyle="Italic" Foreground="DarkBlue" Margin="0,0,0,5"/>
+                        <TextBlock Text="Engineering Change Notice" FontSize="20" FontWeight="Bold" Foreground="DarkBlue" Margin="0,0,0,20"/>
+
+                        <!-- ECN Specifics (Moved here) -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="2*"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <!-- Doc Affected -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Document Affected" FontWeight="Bold"/>
+                                <TextBox x:Name="txtDocAffected" Margin="0,2,0,0" Background="#D3D3D3"/>
+                            </StackPanel>
+                            
+                            <!-- Rev -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Rev." FontWeight="Bold"/>
+                                <TextBox x:Name="txtRevision" Margin="0,2,0,0" Background="#D3D3D3"/>
+                            </StackPanel>
+                            
+                            <!-- Description -->
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="Description (First Line)" FontWeight="Bold"/>
+                                <TextBox x:Name="txtDescFirstLine" Margin="0,2,0,0" Background="#D3D3D3"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Vertical Separator -->
+                    <Border Grid.Column="1" Background="Black" Width="3" Margin="0,5,20,5" CornerRadius="1"/>
+
+                    <!-- Right Side (Request Info) -->
+                    <Grid Grid.Column="2" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- ECN No -->
+                        <TextBlock Text="ECN No:" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,10" FontWeight="Bold"/>
+                        <TextBox x:Name="txtTitle" Grid.Row="0" Grid.Column="1" Margin="0,0,0,10" Background="Lavender" FontWeight="Bold"/>
+
+                        <!-- Date -->
+                        <TextBlock Text="Date:" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,10"/>
+                        <DatePicker x:Name="dpRequestDate" Grid.Row="1" Grid.Column="1" Margin="0,0,0,10" Background="#D3D3D3"/>
+
+                        <!-- Prepared By -->
+                        <TextBlock Text="Prepared by:" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBox x:Name="txtPreparedBy" Grid.Row="2" Grid.Column="1" Margin="0,0,0,0" Background="#D3D3D3"/>
+                    </Grid>
+                </Grid>
+
+                <!-- Classifications & Details Section -->
+                
+                <!-- Classifications (Redesigned) -->
+                <Grid Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                         <ColumnDefinition Width="Auto"/> <!-- Left Group -->
+                         <ColumnDefinition Width="50"/>   <!-- Spacer -->
+                         <ColumnDefinition Width="Auto"/> <!-- Right Group -->
+                    </Grid.ColumnDefinitions>
+                    
+                    <!-- Left Group -->
+                    <StackPanel Grid.Column="0" VerticalAlignment="Top">
+                         <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                            <TextBlock Text="Type of Change:" FontStyle="Italic" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="cmbChangeType" Width="160" Background="#CED4DA">
+                                <ComboBoxItem Content="Minor" IsSelected="True"/>
+                                <ComboBoxItem Content="Major"/>
+                            </ComboBox>
+                         </StackPanel>
+                         <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Approval Agency Classification:" FontStyle="Italic" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <CheckBox x:Name="chkAgencyNA" Content="N/A" VerticalAlignment="Center" Foreground="#5B72E8" FontWeight="Bold" FontSize="14" Checked="chkAgencyNA_Checked" Unchecked="chkAgencyNA_Unchecked"/>
+                         </StackPanel>
+                    </StackPanel>
+                    
+                    <!-- Right Group (FAA/PMA & QAL) -->
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                             <ColumnDefinition Width="80"/> <!-- Label -->
+                             <ColumnDefinition Width="Auto"/> <!-- Checks -->
+                        </Grid.ColumnDefinitions>
+                        
+                        <!-- Row 0: FAA/PMA -->
+                        <TextBlock Text="FAA/PMA" Grid.Row="0" Grid.Column="0" Foreground="DarkBlue" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal">
+                             <CheckBox x:Name="chkFaaMajor" Content="Major" Margin="0,0,20,0" Foreground="DarkBlue"/>
+                             <CheckBox x:Name="chkFaaMinor" Content="Minor" Foreground="DarkBlue"/>
+                        </StackPanel>
+                        
+                        <!-- Row 1: Line -->
+                        <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" BorderBrush="Black" BorderThickness="0,1,0,0" Margin="0,5,0,5"/>
+                        
+                        <!-- Row 2: QAL-1 -->
+                        <TextBlock Text="QAL-1" Grid.Row="2" Grid.Column="0" Foreground="DarkBlue" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                             <CheckBox x:Name="chkQalType0" Content="Type 0" Margin="0,0,20,0" Foreground="DarkBlue"/>
+                             <CheckBox x:Name="chkQalType1" Content="Type 1" Margin="0,0,20,0" Foreground="DarkBlue"/>
+                             <CheckBox x:Name="chkQalType2" Content="Type 2" Foreground="DarkBlue"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <!-- Details Section (Styled Headers) -->
+                <StackPanel Margin="0,0,0,20">
+                     <!-- Reason -->
+                     <TextBlock Text="Reason for Change" FontWeight="Bold" TextDecorations="Underline" FontStyle="Italic" Margin="0,0,0,5"/>
+                     <TextBox x:Name="txtReason" Height="60" TextWrapping="Wrap" Background="#D3D3D3" BorderThickness="0" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+                     <Rectangle Height="1" Stroke="Black" StrokeDashArray="4 2" Margin="0,10,0,10" SnapsToDevicePixels="True"/>
+                     
+                     <!-- Description -->
+                     <TextBlock Text="Description of Change" FontWeight="Bold" TextDecorations="Underline" FontStyle="Italic" Margin="0,0,0,5"/>
+                     <TextBox x:Name="txtDescChange" Height="60" TextWrapping="Wrap" Background="#D3D3D3" BorderThickness="0" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+                     <Rectangle Height="1" Stroke="Black" StrokeDashArray="4 2" Margin="0,10,0,10" SnapsToDevicePixels="True"/>
+                     
+                     <!-- Justification -->
+                     <TextBlock Text="Qualification/Certification Justification" FontWeight="Bold" TextDecorations="Underline" FontStyle="Italic" Margin="0,0,0,5"/>
+                     <TextBox x:Name="txtJustification" Height="60" TextWrapping="Wrap" Background="#D3D3D3" BorderThickness="0" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+                </StackPanel>
+
+                <!-- Bottom Grid: Impact Analysis & Disposition Side-by-Side -->
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*"/> <!-- Impact is wider due to checkboxes -->
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Impact Analysis -->
+                    <GroupBox Header="Impact Analysis" Grid.Column="0">
+                        <Grid Margin="5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="40"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/> <!-- Header -->
+                                <RowDefinition Height="Auto"/> <!-- Artwork -->
+                                <RowDefinition Height="Auto"/> <!-- Cust Drawing -->
+                                <RowDefinition Height="Auto"/> <!-- Prod Cert -->
+                                <RowDefinition Height="Auto"/> <!-- CNC -->
+                                <RowDefinition Height="Auto"/> <!-- OIS -->
+                                <RowDefinition Height="Auto"/> <!-- Manual -->
+                                <RowDefinition Height="Auto"/> <!-- Config -->
+                                <RowDefinition Height="Auto"/> <!-- Marking -->
+                                <RowDefinition Height="Auto"/> <!-- Website -->
+                                <RowDefinition Height="Auto"/> <!-- Software -->
+                            </Grid.RowDefinitions>
+
+                            <!-- Headers -->
+                            <TextBlock Text="Item" FontWeight="Bold" Grid.Row="0" Grid.Column="0" Margin="0,0,0,5"/>
+                            <TextBlock Text="Yes" FontWeight="Bold" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                            <TextBlock Text="No" FontWeight="Bold" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+
+                            <!-- Artwork -->
+                            <TextBlock Text="Artwork" Grid.Row="1" Grid.Column="0" Margin="0,0,0,2"/>
+                            <CheckBox x:Name="chkArtworkYes" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                            <CheckBox x:Name="chkArtworkNo" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+
+                            <!-- Customer Drawing -->
+                            <TextBlock Text="Customer Drawing" Grid.Row="2" Grid.Column="0" Margin="0,0,0,2"/>
+                            <CheckBox x:Name="chkCustDrawYes" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                            <CheckBox x:Name="chkCustDrawNo" Grid.Row="2" Grid.Column="2" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+
+                            <!-- Product Cert -->
+                            <TextBlock Text="Product Certification" Grid.Row="3" Grid.Column="0" Margin="0,0,0,2"/>
+                            <CheckBox x:Name="chkProdCertYes" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                            <CheckBox x:Name="chkProdCertNo" Grid.Row="3" Grid.Column="2" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                            
+                            <!-- CNC Files -->
+                            <TextBlock Text="CNC Files" Grid.Row="4" Grid.Column="0" Margin="0,0,0,2"/>
+                            <CheckBox x:Name="chkCNCYes" Grid.Row="4" Grid.Column="1" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                            <CheckBox x:Name="chkCNCNo" Grid.Row="4" Grid.Column="2" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                            
+                            <!-- OIS -->
+                            <TextBlock Text="OIS" Grid.Row="5" Grid.Column="0" Margin="0,0,0,2"/>
+                            <CheckBox x:Name="chkOISYes" Grid.Row="5" Grid.Column="1" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                            <CheckBox x:Name="chkOISNo" Grid.Row="5" Grid.Column="2" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+
+                            <!-- Manual -->
+                            <TextBlock Text="Product Manual" Grid.Row="6" Grid.Column="0" Margin="0,0,0,2"/>
+                            <CheckBox x:Name="chkManualYes" Grid.Row="6" Grid.Column="1" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                            <CheckBox x:Name="chkManualNo" Grid.Row="6" Grid.Column="2" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+
+                            <!-- Configurator -->
+                            <TextBlock Text="Configurator" Grid.Row="7" Grid.Column="0" Margin="0,0,0,2"/>
+                            <CheckBox x:Name="chkConfigYes" Grid.Row="7" Grid.Column="1" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                            <CheckBox x:Name="chkConfigNo" Grid.Row="7" Grid.Column="2" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+
+                            <!-- Marking -->
+                            <TextBlock Text="Part Marking" Grid.Row="8" Grid.Column="0" Margin="0,0,0,2"/>
+                            <CheckBox x:Name="chkMarkingYes" Grid.Row="8" Grid.Column="1" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                            <CheckBox x:Name="chkMarkingNo" Grid.Row="8" Grid.Column="2" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+
+                            <!-- Website -->
+                            <TextBlock Text="Website" Grid.Row="9" Grid.Column="0" Margin="0,0,0,2"/>
+                            <CheckBox x:Name="chkMWebsiteYes" Grid.Row="9" Grid.Column="1" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                            <CheckBox x:Name="chkMWebsiteNo" Grid.Row="9" Grid.Column="2" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+
+                            <!-- Software -->
+                            <TextBlock Text="Associated Software" Grid.Row="10" Grid.Column="0" Margin="0,0,0,5"/>
+                            <CheckBox x:Name="chkSoftwareYes" Grid.Row="10" Grid.Column="1" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                            <CheckBox x:Name="chkSoftwareNo" Grid.Row="10" Grid.Column="2" HorizontalAlignment="Center" Checked="chkImpact_Checked" Unchecked="chkImpact_Unchecked"/>
+                        </Grid>
+                    </GroupBox>
+                    
+                    <!-- Right: Disposition -->
+                    <GroupBox Grid.Column="2">
+                         <GroupBox.Header>
+                             <TextBlock Text="Disposition" FontWeight="Bold"/>
+                         </GroupBox.Header>
+                        <Grid Margin="5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/> <!-- Label -->
+                                <ColumnDefinition Width="150"/> <!-- Combo -->
+                                <ColumnDefinition Width="*"/> <!-- Text -->
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/> <!-- Headers -->
+                                <RowDefinition Height="Auto"/> <!-- In Process -->
+                                <RowDefinition Height="Auto"/> <!-- On Order -->
+                                <RowDefinition Height="Auto"/> <!-- Stores -->
+                                <RowDefinition Height="Auto"/> <!-- In Field -->
+                            </Grid.RowDefinitions>
+                            
+                            <!-- Headers -->
+                            <TextBlock Text="Disposition of Parts" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" TextDecorations="Underline" FontWeight="Bold" Margin="0,0,10,10" VerticalAlignment="Bottom"/>
+                            <TextBlock Text="Written Disposition for 'As Noted' Only" Grid.Row="0" Grid.Column="2" TextDecorations="Underline" FontWeight="Bold" Margin="0,0,0,10" VerticalAlignment="Bottom" TextWrapping="Wrap"/>
+
+                            <!-- In Process -->
+                            <TextBlock Text="In Process:" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,5,5"/>
+                            <ComboBox x:Name="cmbDispProcess" Grid.Row="1" Grid.Column="1" Margin="0,0,10,5" Text="Select..." IsEditable="True" IsReadOnly="True">
+                                <ComboBoxItem Content="No Change"/>
+                                <ComboBoxItem Content="Use Until Depleted"/>
+                                <ComboBoxItem Content="Rework"/>
+                                <ComboBoxItem Content="Scrap"/>
+                                <ComboBoxItem Content="As Noted"/>
+                            </ComboBox>
+                            <TextBox x:Name="txtDispProcess" Grid.Row="1" Grid.Column="2" Margin="0,0,0,5"/>
+                            
+                            <!-- On Order -->
+                            <TextBlock Text="On Order:" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,5,5"/>
+                            <ComboBox x:Name="cmbDispOrder" Grid.Row="2" Grid.Column="1" Margin="0,0,10,5" Text="Select..." IsEditable="True" IsReadOnly="True">
+                                <ComboBoxItem Content="No Change"/>
+                                <ComboBoxItem Content="Use Until Depleted"/>
+                                <ComboBoxItem Content="Rework"/>
+                                <ComboBoxItem Content="Scrap"/>
+                                <ComboBoxItem Content="As Noted"/>
+                            </ComboBox>
+                            <TextBox x:Name="txtDispOrder" Grid.Row="2" Grid.Column="2" Margin="0,0,0,5"/>
+                            
+                            <!-- Stores -->
+                            <TextBlock Text="Stores:" Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,5,5"/>
+                            <ComboBox x:Name="cmbDispStores" Grid.Row="3" Grid.Column="1" Margin="0,0,10,5" Text="Select..." IsEditable="True" IsReadOnly="True">
+                                 <ComboBoxItem Content="No Change"/>
+                                 <ComboBoxItem Content="Use Until Depleted"/>
+                                 <ComboBoxItem Content="Rework"/>
+                                 <ComboBoxItem Content="Scrap"/>
+                                 <ComboBoxItem Content="As Noted"/>
+                            </ComboBox>
+                            <TextBox x:Name="txtDispStores" Grid.Row="3" Grid.Column="2" Margin="0,0,0,5"/>
+                            
+                            <!-- In Field -->
+                            <TextBlock Text="In Field:" Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,5,5"/>
+                            <ComboBox x:Name="cmbDispField" Grid.Row="4" Grid.Column="1" Margin="0,0,10,5" Text="Select..." IsEditable="True" IsReadOnly="True">
+                                 <ComboBoxItem Content="No Change"/>
+                                 <ComboBoxItem Content="Use Until Depleted"/>
+                                 <ComboBoxItem Content="Rework"/>
+                                 <ComboBoxItem Content="Scrap"/>
+                                 <ComboBoxItem Content="As Noted"/>
+                            </ComboBox>
+                            <TextBox x:Name="txtDispField" Grid.Row="4" Grid.Column="2" Margin="0,0,0,5"/>
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+                
+                <!-- Attachments -->
+                <GroupBox Header="Attachments" Margin="0,10,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Button x:Name="btnBrowse" Content="Select File..." Padding="10,5" Click="btnBrowse_Click"/>
+                        <TextBlock x:Name="lblFilePath" Text="No file selected" VerticalAlignment="Center" Margin="10,0,0,0" FontStyle="Italic"/>
+                    </StackPanel>
+                </GroupBox>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer / Submit -->
+        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+            <Button x:Name="btnSubmit" Content="Submit Request"  Height="40" FontSize="16" FontWeight="Bold" Click="btnSubmit_Click"/>
+            <TextBlock x:Name="lblStatus" Text="Ready" Margin="0,5,0,0" Foreground="Gray" TextWrapping="Wrap"/>
+        </StackPanel>
+    </Grid>
+</Window>

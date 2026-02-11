@@ -1,0 +1,40 @@
+# .gitignore for .NET / WPF project
+
+# Build results
+[Dd]ebug/
+[Dd]ebugin/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Database and Log files
+*.mdb
+*.ldb
+*.log
+*.txt
+*.db
+*.sqlite
+import_hit.txt
+
+# Media and Docs (optional, but keeping it clean for now)
+*.docx
+*.png
+
+# Standard .NET ignore
+.vs/
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+*.user
+*.userxml
+*.userosscache
+*.sln.docstates
