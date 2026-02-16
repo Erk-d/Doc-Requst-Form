@@ -4,143 +4,174 @@ using System.Data;
 using System.Data.OleDb;
 using System.IO;
 using System.Linq;
+using DesktopApp.Models;
+using Microsoft.Extensions.Logging;
 
 namespace DesktopApp.Services
 {
     public class AccessImportService
     {
-        public async System.Threading.Tasks.Task<int> ImportData(string filePath, RequestService requestService)
+        private readonly ILogger<AccessImportService> _logger;
+
+        public AccessImportService(ILogger<AccessImportService> logger)
         {
-            string hitPath = Path.Combine(Path.GetDirectoryName(filePath), "import_hit.txt");
-            File.WriteAllText(hitPath, $"ImportData entered at {DateTime.Now}");
+            _logger = logger;
+        }
+
+        /// <summary>
+        /// Imports EWR records from an Access database (.mdb/.accdb).
+        /// Uses batch saving (single transaction) and duplicate detection by EWR number.
+        /// Returns a result summary with imported/skipped counts.
+        /// </summary>
+        public async System.Threading.Tasks.Task<ImportResult> ImportData(string filePath, RequestService requestService)
+        {
+            _logger.LogInformation("ImportData started for file: {FilePath}", filePath);
             
             return await System.Threading.Tasks.Task.Run(async () => {
-                int importedCount = 0;
-                var errors = new System.Text.StringBuilder();
-                string logPath = Path.Combine(Path.GetDirectoryName(filePath), "import_debug.log");
-                
-                errors.AppendLine($"Import started at {DateTime.Now}");
-                errors.AppendLine($"Process Architecture: {(IntPtr.Size == 8 ? "x64" : "x86")}");
-                errors.AppendLine($"File path: {filePath}");
+                _logger.LogDebug("Process Architecture: {Arch}", (IntPtr.Size == 8 ? "x64" : "x86"));
 
-            string[] providers = new[]
-            {
-                "Microsoft.ACE.OLEDB.12.0",
-                "Microsoft.Jet.OLEDB.4.0"
-            };
-
-            foreach (var provider in providers)
-            {
-                string connectionString = $"Provider={provider};Data Source={filePath};Persist Security Info=False;";
-                try
+                string[] providers = new[]
                 {
-                    using (var connection = new OleDbConnection(connectionString))
+                    "Microsoft.ACE.OLEDB.12.0",
+                    "Microsoft.Jet.OLEDB.4.0"
+                };
+
+                foreach (var provider in providers)
+                {
+                    _logger.LogDebug("Attempting connection with provider: {Provider}", provider);
+                    string connectionString = $"Provider={provider};Data Source={filePath};Persist Security Info=False;";
+                    try
                     {
-                        connection.Open();
-                        string query = "SELECT * FROM [ewrno]";
-                        using (var command = new OleDbCommand(query, connection))
-                        using (var reader = command.ExecuteReader())
+                        var records = ReadAccessRecords(connectionString, provider);
+                        if (records.Count > 0)
                         {
-                            // List all columns for debugging
-                            var columns = new List<string>();
-                            for (int i = 0; i < reader.FieldCount; i++) columns.Add(reader.GetName(i));
-                            errors.AppendLine($"Columns found: {string.Join(", ", columns)}");
-
-                            if (!reader.HasRows)
-                            {
-                                errors.AppendLine($"[{provider}] Connection successful, but table 'ewrno' has no rows.");
-                            }
-                            else
-                            {
-                                int rowsProcessed = 0;
-                                while (reader.Read())
-                                {
-                                    rowsProcessed++;
-                                    try 
-                                    {
-                                        // Dynamic mapping for the description field which seems to have a typo
-                                        string? descValue = null;
-                                        if (columns.Contains("discriptions")) descValue = reader["discriptions"]?.ToString();
-                                        else if (columns.Contains("descriptions")) descValue = reader["descriptions"]?.ToString();
-                                        else if (columns.Contains("description")) descValue = reader["description"]?.ToString();
-
-                                        var request = new DesktopApp.Models.RequestModel
-                                        {
-                                            RequestType = "EWR",
-                                            EwrNumber = reader["ewrno"]?.ToString(),
-                                            CoNumber = reader["cono"]?.ToString(),
-                                            
-                                            DescriptionFirstLine = descValue,
-                                            RequestTitle = reader["project"]?.ToString() ?? "Imported Request",
-                                            PreparedBy = reader["requestedby"]?.ToString() ?? "Unknown",
-                                            
-                                            RequestDate = ParseDate(reader["logindate"]),
-                                            DateNeeded = ParseDate(reader["dateneeded"]),
-                                            ShipDate = ParseDate(reader["shipdate"]),
-                                            DateCompleted = ParseDate(reader["datecomplete"]),
-                                            
-                                            ModelNumber = reader["modelno"]?.ToString(),
-                                            LineNumber = reader["lineno"]?.ToString(),
-                                            ChargeNumber = reader["chargeno"]?.ToString(),
-                                            
-                                            DescriptionOfChange = reader["taskdiscription"]?.ToString(),
-                                            AdditionalTaskNotes = reader["additionaltasknotes"]?.ToString(),
-                                            StatusNotes = reader["statusnotes"]?.ToString(),
-                                            AssignedTo = reader["assignto"]?.ToString(),
-                                            
-                                            IsAeroOemGroup = ParseBool(reader["aerooemgroup"]),
-                                            IsSpecialsGroup = ParseBool(reader["specialsgroup"]),
-                                            IsStandardsGroup = ParseBool(reader["standardsgroup"]),
-                                            CopyToOriginator = ParseBool(reader["copytooriginator"]),
-                                            IsComplete = ParseBool(reader["done"])
-                                        };
-
-                                        await requestService.SaveRequestAsync(request);
-                                        importedCount++;
-                                    }
-                                    catch (Exception innerEx)
-                                    {
-                                        errors.AppendLine($"Error on row {rowsProcessed} in {provider}: {innerEx.Message}");
-                                        if (innerEx.InnerException != null)
-                                            errors.AppendLine($"  Detail: {innerEx.InnerException.Message}");
-                                    }
-                                }
-                            }
+                            _logger.LogInformation("Read {Count} records from Access using {Provider}, now batch saving...", records.Count, provider);
+                            var (imported, skipped) = await requestService.BatchSaveEwrRequestsAsync(records);
+                            return new ImportResult(imported, skipped, records.Count);
                         }
                     }
-                    if (importedCount > 0) return importedCount;
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Failed with provider {Provider}", provider);
+                    }
                 }
-                catch (Exception ex)
-                {
-                    errors.AppendLine($"Failed with {provider}: {ex.Message}");
-                }
-            }
 
-                if (importedCount == 0)
-                {
-                    File.WriteAllText(logPath, errors.ToString());
-                    throw new Exception($"Import failed. Details logged to {logPath}\n\nSummary:\n{errors.ToString()}");
-                }
-                
-                File.WriteAllText(logPath, $"Import Successful: {importedCount} records.\n\n{errors.ToString()}");
-                return importedCount;
+                _logger.LogWarning("Import finished with 0 records");
+                throw new Exception("Import failed. Check application logs for details (logs/app-yyyyMMdd.log).");
             });
         }
 
-        private DateTime ParseDate(object value)
+        /// <summary>
+        /// Reads all records from the Access database into RequestModel objects (no DB writes here).
+        /// </summary>
+        private List<RequestModel> ReadAccessRecords(string connectionString, string provider)
         {
-            if (value == null || value == DBNull.Value) return DateTime.MinValue;
+            var records = new List<RequestModel>();
+
+            using (var connection = new OleDbConnection(connectionString))
+            {
+                connection.Open();
+                _logger.LogInformation("Connected successfully using {Provider}", provider);
+                
+                string query = "SELECT * FROM [ewrno]";
+                using (var command = new OleDbCommand(query, connection))
+                using (var reader = command.ExecuteReader())
+                {
+                    var columns = new List<string>();
+                    for (int i = 0; i < reader.FieldCount; i++) columns.Add(reader.GetName(i));
+                    _logger.LogDebug("Columns found: {Columns}", string.Join(", ", columns));
+
+                    if (!reader.HasRows)
+                    {
+                        _logger.LogWarning("Table 'ewrno' has no rows in {Provider}", provider);
+                        return records;
+                    }
+
+                    int rowsProcessed = 0;
+                    while (reader.Read())
+                    {
+                        rowsProcessed++;
+                        try 
+                        {
+                            string? descValue = null;
+                            if (columns.Contains("discriptions")) descValue = reader["discriptions"]?.ToString();
+                            else if (columns.Contains("descriptions")) descValue = reader["descriptions"]?.ToString();
+                            else if (columns.Contains("description")) descValue = reader["description"]?.ToString();
+
+                            string? rawEwrNo = reader["ewrno"]?.ToString();
+                            if (string.IsNullOrWhiteSpace(rawEwrNo) && columns.Contains("id"))
+                            {
+                                rawEwrNo = reader["id"]?.ToString();
+                                _logger.LogDebug("Using 'id' column for EWR Number: {No}", rawEwrNo);
+                            }
+
+                            var request = new RequestModel
+                            {
+                                RequestType = "EWR",
+                                EwrNumber = rawEwrNo,
+                                CoNumber = columns.Contains("cono") ? reader["cono"]?.ToString() : null,
+                                DevNumber = columns.Contains("devno") ? reader["devno"]?.ToString() : null,
+                                
+                                DescriptionFirstLine = descValue,
+                                RequestTitle = (columns.Contains("project") ? reader["project"]?.ToString() : null) ?? "Imported Request",
+                                PreparedBy = (columns.Contains("requestedby") ? reader["requestedby"]?.ToString() : null) ?? "Unknown",
+                                
+                                RequestDate = (columns.Contains("logindate") ? ParseDate(reader["logindate"]) : null) ?? DateTime.Today,
+                                DateNeeded = columns.Contains("dateneeded") ? ParseDate(reader["dateneeded"]) : null,
+                                ShipDate = columns.Contains("shipdate") ? ParseDate(reader["shipdate"]) : null,
+                                DateCompleted = columns.Contains("datecomplete") ? ParseDate(reader["datecomplete"]) : null,
+                                
+                                ModelNumber = columns.Contains("modelno") ? reader["modelno"]?.ToString() : null,
+                                LineNumber = columns.Contains("lineno") ? reader["lineno"]?.ToString() : null,
+                                ChargeNumber = columns.Contains("chargeno") ? reader["chargeno"]?.ToString() : null,
+                                
+                                DescriptionOfChange = columns.Contains("taskdiscription") ? reader["taskdiscription"]?.ToString() : null,
+                                AdditionalTaskNotes = columns.Contains("additionaltasknotes") ? reader["additionaltasknotes"]?.ToString() : null,
+                                StatusNotes = columns.Contains("statusnotes") ? reader["statusnotes"]?.ToString() : null,
+                                AssignedTo = columns.Contains("assignto") ? reader["assignto"]?.ToString() : null,
+                                Project = columns.Contains("project") ? reader["project"]?.ToString() : null,
+                                Customer = columns.Contains("customer") ? reader["customer"]?.ToString() : null,
+                                
+                                IsAeroOemGroup = columns.Contains("aerooemgroup") ? ParseBool(reader["aerooemgroup"]) : false,
+                                IsSpecialsGroup = columns.Contains("specialsgroup") ? ParseBool(reader["specialsgroup"]) : false,
+                                IsStandardsGroup = columns.Contains("standardsgroup") ? ParseBool(reader["standardsgroup"]) : false,
+                                CopyToOriginator = columns.Contains("copytooriginator") ? ParseBool(reader["copytooriginator"]) : false,
+                                IsComplete = columns.Contains("done") ? ParseBool(reader["done"]) : false
+                            };
+
+                            records.Add(request);
+                        }
+                        catch (Exception innerEx)
+                        {
+                            _logger.LogError(innerEx, "Error parsing row {Row} in {Provider}", rowsProcessed, provider);
+                        }
+                    }
+
+                    _logger.LogInformation("Parsed {Parsed} of {Total} rows from Access", records.Count, rowsProcessed);
+                }
+            }
+
+            return records;
+        }
+
+        private DateTime? ParseDate(object value)
+        {
+            if (value == null || value == DBNull.Value) return null;
             if (DateTime.TryParse(value.ToString(), out DateTime result)) return result;
-            return DateTime.MinValue; // Or handle as null if nullable
+            return null;
         }
 
         private bool ParseBool(object value)
         {
             if (value == null || value == DBNull.Value) return false;
-            // Access booleans might be -1 for True, 0 for False, or True/False
             if (bool.TryParse(value.ToString(), out bool result)) return result;
             if (int.TryParse(value.ToString(), out int intVal)) return intVal != 0;
             return false;
         }
     }
+
+    /// <summary>
+    /// Result of an Access import operation.
+    /// </summary>
+    public record ImportResult(int Imported, int Skipped, int TotalRead);
 }

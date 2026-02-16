@@ -16,17 +16,20 @@ namespace DesktopApp
 
         private void btnECN_Click(object sender, RoutedEventArgs e)
         {
-            OpenForm("ECN");
+            var form = ActivatorUtilities.CreateInstance<EcnRequestWindow>(_serviceProvider, "ECN");
+            form.Show();
+            this.Close();
         }
 
         private void btnDeviation_Click(object sender, RoutedEventArgs e)
         {
-            OpenForm("Deviation");
+            var form = ActivatorUtilities.CreateInstance<EcnRequestWindow>(_serviceProvider, "DEV");
+            form.Show();
+            this.Close();
         }
 
         private void btnWorkRequest_Click(object sender, RoutedEventArgs e)
         {
-            // Use DI to resolve the window (uses the parameterless constructor)
             var form = _serviceProvider.GetRequiredService<EngineeringRequestWindow>();
             form.Show();
             this.Close();
@@ -37,16 +40,6 @@ namespace DesktopApp
             var dashboard = _serviceProvider.GetRequiredService<DashboardWindow>();
             dashboard.Show();
             this.Close();
-        }
-
-        private void OpenForm(string type)
-        {
-            // For now, MainWindow is still manually created until we refactor it to use DI fully
-            // If MainWindow needs services, we can retrieve them here and pass them, 
-            // or use ActivatorUtilities.CreateInstance<MainWindow>(_serviceProvider, type);
-            var form = new MainWindow(type); 
-            form.Show();
-            this.Close(); 
         }
     }
 }

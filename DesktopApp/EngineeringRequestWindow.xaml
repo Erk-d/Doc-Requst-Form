@@ -192,8 +192,11 @@
                          <DatePicker Grid.Column="4"/>
                      </Grid>
 
-                     <!-- Submit Button -->
-                     <Button x:Name="btnSubmit" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Content="Submit Request" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0" Padding="20,5" Background="#003366" Foreground="White" FontWeight="Bold" Click="btnSubmit_Click"/>
+                     <!-- Submit/Back Buttons -->
+                     <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0">
+                         <Button x:Name="btnBack" Content="Back" Padding="20,5" Margin="0,0,10,0" Background="#999999" Foreground="White" Click="btnBack_Click"/>
+                         <Button x:Name="btnSubmit" Content="Submit Request" Padding="20,5" Background="#003366" Foreground="White" FontWeight="Bold" Click="btnSubmit_Click"/>
+                     </StackPanel>
                  </Grid>
             </Grid>
         </Border>

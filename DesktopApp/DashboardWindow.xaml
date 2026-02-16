@@ -15,38 +15,88 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <TextBlock Text="Engineering Work Requests" FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+        <DockPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Engineering Work Requests" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Text="Search:" VerticalAlignment="Center" Margin="10,0"/>
+                <TextBox x:Name="txtSearch" Width="200" Padding="3" VerticalAlignment="Center" TextChanged="txtSearch_TextChanged"/>
+            </StackPanel>
+        </DockPanel>
 
-        <!-- Data Grid -->
-        <DataGrid x:Name="dgRequests" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Margin="0,0,0,20" MouseDoubleClick="dgRequests_MouseDoubleClick">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
-                <DataGridTextColumn Header="EWR #" Binding="{Binding EwrNumber}" Width="80"/>
-                <DataGridTextColumn Header="Dev #" Binding="{Binding DevNumber}" Width="80"/>
-                <DataGridTextColumn Header="CO #" Binding="{Binding CoNumber}" Width="60"/>
-                <DataGridTextColumn Header="Customer" Binding="{Binding Customer}" Width="100"/>
-                <DataGridTextColumn Header="Type" Binding="{Binding RequestType}" Width="60"/>
-                <DataGridTextColumn Header="Title" Binding="{Binding RequestTitle}" Width="150"/>
-                <DataGridTextColumn Header="Requested By" Binding="{Binding PreparedBy}" Width="100"/>
-                <DataGridTextColumn Header="Log Date" Binding="{Binding RequestDate, StringFormat=d}" Width="80"/>
-                <DataGridTextColumn Header="Date Needed" Binding="{Binding DateNeeded, StringFormat=d}" Width="80"/>
-                <DataGridTextColumn Header="Model" Binding="{Binding ModelNumber}" Width="80"/>
-                <DataGridTextColumn Header="Line" Binding="{Binding LineNumber}" Width="60"/>
-                <DataGridTextColumn Header="Charge" Binding="{Binding ChargeNumber}" Width="60"/>
-                <DataGridTextColumn Header="Project" Binding="{Binding Project}" Width="100"/>
-                <DataGridTextColumn Header="Status Notes" Binding="{Binding StatusNotes}" Width="150"/>
-                <DataGridTextColumn Header="Assigned To" Binding="{Binding AssignedTo}" Width="100"/>
-                <DataGridCheckBoxColumn Header="Done" Binding="{Binding IsComplete}" Width="50"/>
-                <DataGridTextColumn Header="Task Description" Binding="{Binding DescriptionOfChange}" Width="*"/>
-            </DataGrid.Columns>
-        </DataGrid>
+        <!-- Data Grids in Tabs -->
+        <TabControl x:Name="tcRequests" Grid.Row="1" Margin="0,0,0,20">
+            <!-- EWR Tab -->
+            <TabItem Header="Engineering Work Requests (EWR)">
+                <DataGrid x:Name="dgEwrRequests" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" MouseDoubleClick="dgRequests_MouseDoubleClick"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                        <DataGridTextColumn Header="EWR #" Binding="{Binding EwrNumber}" Width="80"/>
+                        <DataGridTextColumn Header="CO #" Binding="{Binding CoNumber}" Width="60"/>
+                        <DataGridTextColumn Header="Title" Binding="{Binding RequestTitle}" Width="150"/>
+                        <DataGridTextColumn Header="Requested By" Binding="{Binding RequestedBy}" Width="100"/>
+                        <DataGridTextColumn Header="Log Date" Binding="{Binding RequestDate, StringFormat=d}" Width="80"/>
+                        <DataGridTextColumn Header="Project" Binding="{Binding Project}" Width="100"/>
+                        <DataGridTextColumn Header="Assigned" Binding="{Binding AssignedTo}" Width="100"/>
+                        <DataGridCheckBoxColumn Header="Done" Binding="{Binding IsComplete}" Width="50"/>
+                        <DataGridTextColumn Header="Task Description" Binding="{Binding DescriptionOfChange}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- ECN Tab -->
+            <TabItem Header="Engineering Change Notices (ECN / DEV)">
+                <DataGrid x:Name="dgEcnRequests" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" MouseDoubleClick="dgRequests_MouseDoubleClick"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                        <DataGridTextColumn Header="Number" Binding="{Binding RequestNumberDisplay}" Width="100"/>
+                        <DataGridTextColumn Header="Type" Binding="{Binding RequestType}" Width="60"/>
+                        <DataGridTextColumn Header="Doc Affected" Binding="{Binding DocumentAffected}" Width="120"/>
+                        <DataGridTextColumn Header="Rev" Binding="{Binding Revision}" Width="50"/>
+                        <DataGridTextColumn Header="Title" Binding="{Binding RequestTitle}" Width="150"/>
+                        <DataGridTextColumn Header="Description" Binding="{Binding DescriptionFirstLine}" Width="200"/>
+                        <DataGridTextColumn Header="Prepared By" Binding="{Binding PreparedBy}" Width="100"/>
+                        <DataGridTextColumn Header="Requested By" Binding="{Binding RequestedBy}" Width="100"/>
+                        <DataGridTextColumn Header="Date" Binding="{Binding RequestDate, StringFormat=d}" Width="80"/>
+                        <DataGridTextColumn Header="Change Type" Binding="{Binding ChangeType}" Width="90"/>
+                        <DataGridTextColumn Header="Need By" Binding="{Binding DateNeeded, StringFormat=d}" Width="80"/>
+                        <DataGridTextColumn Header="Project" Binding="{Binding Project}" Width="100"/>
+                        <DataGridTextColumn Header="Labor Code" Binding="{Binding LaborCode}" Width="90"/>
+                        <DataGridTextColumn Header="FAA Major" Binding="{Binding Agency_FAA_Major}" Width="70"/>
+                        <DataGridTextColumn Header="FAA Minor" Binding="{Binding Agency_FAA_Minor}" Width="70"/>
+                        <DataGridTextColumn Header="QAL Type 0" Binding="{Binding Agency_QAL_Type0}" Width="70"/>
+                        <DataGridTextColumn Header="QAL Type 1" Binding="{Binding Agency_QAL_Type1}" Width="70"/>
+                        <DataGridTextColumn Header="QAL Type 2" Binding="{Binding Agency_QAL_Type2}" Width="70"/>
+                        <DataGridTextColumn Header="Attachment" Binding="{Binding AttachmentPath}" Width="150"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
 
         <!-- Footer / Buttons -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="btnImport" Content="Import Access Data" Width="120" Margin="10,0" Padding="5" Click="btnImport_Click" Background="#FFDDDDDD"/>
-            <Button x:Name="btnRefresh" Content="Refresh" Width="100" Margin="10,0" Padding="5" Click="btnRefresh_Click"/>
-            <Button x:Name="btnEdit" Content="Edit Selected" Width="100" Margin="10,0" Padding="5" Click="btnEdit_Click"/>
-            <Button x:Name="btnClose" Content="Close" Width="100" Margin="10,0" Padding="5" Click="btnClose_Click"/>
-        </StackPanel>
+        <Grid Grid.Row="2">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <Button x:Name="btnExport" Content="Export to Excel" Width="120" Padding="5" Click="btnExport_Click" Background="#E1F5FE"/>
+                <Button x:Name="btnImport" Content="Import Access" Width="100" Margin="10,0" Padding="5" Click="btnImport_Click" Background="#FFF9C4"/>
+                <Button x:Name="btnFeedback" Content="Provide Feedback" Width="120" Margin="10,0" Padding="5" Click="btnFeedback_Click" Background="#E3F2FD"/>
+                <Button x:Name="btnSettings" Content="⚙ Settings" Width="100" Margin="10,0" Padding="5" Click="btnSettings_Click" Background="#F3E5F5"/>
+            </StackPanel>
+            
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="btnCreate" Content="New Request" Width="100" Margin="10,0" Padding="5" Background="#C8E6C9" FontWeight="Bold" Click="btnCreate_Click">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Engineering Change Notice (ECN)" Click="MenuCreateECN_Click"/>
+                            <MenuItem Header="Engineering Work Request (EWR)" Click="MenuCreateEWR_Click"/>
+                            <MenuItem Header="Deviation (DEV)" Click="MenuCreateDEV_Click"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <Button x:Name="btnRefresh" Content="Refresh" Width="80" Margin="10,0" Padding="5" Click="btnRefresh_Click"/>
+                <Button x:Name="btnEdit" Content="Edit" Width="80" Margin="10,0" Padding="5" Click="btnEdit_Click"/>
+                <Button x:Name="btnClose" Content="Exit" Width="80" Margin="10,0" Padding="5" Click="btnClose_Click"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

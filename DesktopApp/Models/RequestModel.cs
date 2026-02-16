@@ -6,15 +6,16 @@ namespace DesktopApp.Models
     public class RequestModel
     {
         public int Id { get; set; }
-        public string RequestTitle { get; set; }
-        public string PreparedBy { get; set; }
+        public string RequestTitle { get; set; } = string.Empty;
+        public string PreparedBy { get; set; } = string.Empty;
         public DateTime RequestDate { get; set; } = DateTime.Today;
 
         public string? DocumentAffected { get; set; }
         public string? Revision { get; set; }
         public string? DescriptionFirstLine { get; set; }
 
-        public string RequestType { get; set; } // E.g., ECN, EWR
+        public string RequestType { get; set; } = string.Empty; // E.g., ECN, EWR, DEV
+        public string RequestedBy { get; set; } = string.Empty; // Auto-populated with Windows username
         
         // Engineering Work Request Fields
         public string? EwrNumber { get; set; }
@@ -50,12 +51,12 @@ namespace DesktopApp.Models
         public bool ApprovalAgencyNA { get; set; }
 
         // Classifications
-    public bool? Agency_FAA_Major { get; set; }
-    public bool? Agency_FAA_Minor { get; set; }
-    public bool? Agency_QAL_Type0 { get; set; }
-    public bool? Agency_QAL_Type1 { get; set; }
-    public bool? Agency_QAL_Type2 { get; set; }
-    public string? ReasonForChange { get; set; }
+        public bool? Agency_FAA_Major { get; set; }
+        public bool? Agency_FAA_Minor { get; set; }
+        public bool? Agency_QAL_Type0 { get; set; }
+        public bool? Agency_QAL_Type1 { get; set; }
+        public bool? Agency_QAL_Type2 { get; set; }
+        public string? ReasonForChange { get; set; }
         public string? Justification { get; set; }
 
         // Impacts (Yes/No/Null)
@@ -85,5 +86,12 @@ namespace DesktopApp.Models
 
         // Attachment Path
         public string? AttachmentPath { get; set; }
+
+        // Additional Request Info
+        public string? LaborCode { get; set; }
+
+        public string? RequestNumberDisplay => RequestType == "EWR" ? EwrNumber : 
+                                              RequestType == "ECN" ? EcnNumber : 
+                                              RequestType == "DEV" ? DevNumber : "";
     }
 }

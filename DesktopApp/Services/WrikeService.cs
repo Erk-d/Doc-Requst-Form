@@ -7,55 +7,95 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using DesktopApp.Models;
+using Microsoft.Extensions.Logging;
 
 namespace DesktopApp.Services
 {
     public class WrikeService
     {
         private readonly HttpClient _httpClient;
-        private string _bearerToken;
-        private string _folderId;
-        private string _customFieldId;
+        private readonly SecureStorageService _secureStorage;
+        private readonly ILogger<WrikeService> _logger;
+        private string? _bearerToken;
+        private string? _folderId;
+        private string? _customFieldId;
 
-        public WrikeService()
+        // Keys used in secure storage
+        public const string TokenKey = "WrikeBearerToken";
+
+        public WrikeService(SecureStorageService secureStorage, ILogger<WrikeService> logger)
         {
             _httpClient = new HttpClient();
+            _secureStorage = secureStorage;
+            _logger = logger;
             LoadConfiguration();
+        }
+
+        /// <summary>
+        /// Returns true if the Wrike bearer token is configured and ready to use.
+        /// </summary>
+        public bool IsConfigured => !string.IsNullOrEmpty(_bearerToken);
+
+        /// <summary>
+        /// Stores a new bearer token in secure storage and reconfigures the service.
+        /// </summary>
+        public void ConfigureBearerToken(string token)
+        {
+            _secureStorage.StoreSecret(TokenKey, token);
+            _bearerToken = token;
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _bearerToken);
+            _logger.LogInformation("Wrike bearer token updated in secure storage");
         }
 
         private void LoadConfiguration()
         {
             try
             {
-                var text = File.ReadAllText("appsettings.json");
-                using var doc = JsonDocument.Parse(text);
-                var settings = doc.RootElement.GetProperty("WrikeSettings");
-                
-                _bearerToken = settings.GetProperty("BearerToken").GetString();
-                _folderId = settings.GetProperty("FolderId").GetString();
-                _customFieldId = settings.GetProperty("RequestTypeCustomFieldId").GetString(); // We might not use this if we stripped it, but keeping for config completeness
+                // 1. Load the bearer token from DPAPI-encrypted secure storage (tied to Windows login)
+                _bearerToken = _secureStorage.GetSecret(TokenKey);
+
+                // 2. Load non-sensitive config (folder ID, custom field ID) from appsettings.json
+                var appSettingsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "appsettings.json");
+                if (File.Exists(appSettingsPath))
+                {
+                    var text = File.ReadAllText(appSettingsPath);
+                    using var doc = JsonDocument.Parse(text);
+                    if (doc.RootElement.TryGetProperty("WrikeSettings", out var settings))
+                    {
+                        if (settings.TryGetProperty("FolderId", out var folderId))
+                            _folderId = folderId.GetString();
+                        if (settings.TryGetProperty("RequestTypeCustomFieldId", out var customFieldId))
+                            _customFieldId = customFieldId.GetString();
+                    }
+                }
 
                 if (!string.IsNullOrEmpty(_bearerToken))
                 {
                     _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _bearerToken);
+                    _logger.LogInformation("Wrike service configured with bearer token from secure storage");
+                }
+                else
+                {
+                    _logger.LogWarning("Wrike bearer token not found in secure storage — Wrike integration disabled until configured");
                 }
             }
             catch (Exception ex)
             {
-                // In a real app we might log this or throw
-                System.Diagnostics.Debug.WriteLine($"Error loading config: {ex.Message}");
+                _logger.LogError(ex, "Error loading Wrike configuration");
             }
         }
 
-        public async Task<string> CreateTaskAsync(RequestModel model)
+        public async Task<string?> CreateTaskAsync(RequestModel model)
         {
+            if (!IsConfigured)
+                throw new InvalidOperationException("Wrike is not configured. Please set up your bearer token first.");
+
             var description = FormatTaskDescription(model);
 
             var taskData = new
             {
                 title = model.RequestTitle,
                 description = description
-                // We removed customFields based on web app transition
             };
             
             var jsonContent = JsonSerializer.Serialize(taskData);
@@ -71,7 +111,6 @@ namespace DesktopApp.Services
             }
 
             using var doc = JsonDocument.Parse(responseBody);
-            // Response format: { "kind": "tasks", "data": [ { "id": "..." } ] }
             var taskId = doc.RootElement.GetProperty("data")[0].GetProperty("id").GetString();
             return taskId;
         }
@@ -80,11 +119,13 @@ namespace DesktopApp.Services
         {
             if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath)) return;
 
+            if (!IsConfigured)
+                throw new InvalidOperationException("Wrike is not configured. Please set up your bearer token first.");
+
             using var content = new MultipartFormDataContent();
             using var stream = File.OpenRead(filePath);
             using var fileContent = new StreamContent(stream);
             
-            // Try to guess mime type or default
             fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
             content.Add(fileContent, "resource", Path.GetFileName(filePath));
 

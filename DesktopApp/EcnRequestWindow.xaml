@@ -1,4 +1,4 @@
-﻿<Window x:Class="DesktopApp.MainWindow"
+﻿<Window x:Class="DesktopApp.EcnRequestWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -30,7 +30,7 @@
                     <StackPanel Grid.Column="0" Margin="0,0,20,0">
                         <!-- Placeholder Logo & Title -->
                         <TextBlock Text="DwyerOmega" FontSize="36" FontWeight="Black" FontStyle="Italic" Foreground="DarkBlue" Margin="0,0,0,5"/>
-                        <TextBlock Text="Engineering Change Notice" FontSize="20" FontWeight="Bold" Foreground="DarkBlue" Margin="0,0,0,20"/>
+                        <TextBlock x:Name="txtFormTitle" Text="Engineering Change Notice" FontSize="20" FontWeight="Bold" Foreground="DarkBlue" Margin="0,0,0,20"/>
 
                         <!-- ECN Specifics (Moved here) -->
                         <Grid>
@@ -78,7 +78,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- ECN No -->
-                        <TextBlock Text="ECN No:" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,10" FontWeight="Bold"/>
+                        <TextBlock x:Name="lblNumberTitle" Text="ECN No:" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,10" FontWeight="Bold"/>
                         <TextBox x:Name="txtTitle" Grid.Row="0" Grid.Column="1" Margin="0,0,0,10" Background="Lavender" FontWeight="Bold"/>
 
                         <!-- Date -->
@@ -330,13 +330,55 @@
                     </StackPanel>
                 </GroupBox>
 
+                <!-- Request Information -->
+                <GroupBox Header="Request Information" Margin="0,10,0,0">
+                    <Grid Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="30"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="30"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="180"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Row 0 -->
+                        <TextBlock Text="Requested By:" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,10" FontWeight="Bold"/>
+                        <TextBox x:Name="txtRequestedBy" Grid.Row="0" Grid.Column="1" Margin="0,0,0,10" Background="#E0E0E0" IsReadOnly="True"/>
+
+                        <TextBlock Text="Date of Request:" Grid.Row="0" Grid.Column="3" VerticalAlignment="Center" Margin="0,0,10,10" FontWeight="Bold"/>
+                        <DatePicker x:Name="dpDateOfRequest" Grid.Row="0" Grid.Column="4" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Need By:" Grid.Row="0" Grid.Column="6" VerticalAlignment="Center" Margin="0,0,10,10" FontWeight="Bold"/>
+                        <DatePicker x:Name="dpNeedBy" Grid.Row="0" Grid.Column="7" Margin="0,0,0,10"/>
+
+                        <!-- Row 1 -->
+                        <TextBlock Text="Project:" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,10" FontWeight="Bold"/>
+                        <TextBox x:Name="txtProject" Grid.Row="1" Grid.Column="1" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Labor Code:" Grid.Row="1" Grid.Column="3" VerticalAlignment="Center" Margin="0,0,10,10" FontWeight="Bold"/>
+                        <TextBox x:Name="txtLaborCode" Grid.Row="1" Grid.Column="4" Margin="0,0,0,10"/>
+                    </Grid>
+                </GroupBox>
+
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Footer / Submit -->
-        <StackPanel Grid.Row="2" Margin="0,10,0,0">
-            <Button x:Name="btnSubmit" Content="Submit Request"  Height="40" FontSize="16" FontWeight="Bold" Click="btnSubmit_Click"/>
-            <TextBlock x:Name="lblStatus" Text="Ready" Margin="0,5,0,0" Foreground="Gray" TextWrapping="Wrap"/>
-        </StackPanel>
+        <Grid Grid.Row="2" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="lblStatus" Text="Ready" Grid.Column="0" VerticalAlignment="Center" Foreground="Gray" TextWrapping="Wrap"/>
+            <Button x:Name="btnBack" Grid.Column="1" Content="Back" Height="40" Width="100" Margin="0,0,10,0" FontSize="16" Click="btnBack_Click" Background="#F5F5F5"/>
+            <Button x:Name="btnSubmit" Grid.Column="2" Content="Submit Request" Height="40" Width="180" FontSize="16" FontWeight="Bold" Click="btnSubmit_Click" Background="#003366" Foreground="White"/>
+        </Grid>
     </Grid>
 </Window>

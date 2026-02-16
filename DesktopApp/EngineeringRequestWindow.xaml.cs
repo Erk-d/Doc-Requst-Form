@@ -3,36 +3,39 @@ using System.Windows;
 using System.Windows.Controls;
 using DesktopApp.Models;
 using DesktopApp.Services;
+using Microsoft.Extensions.Logging;
 
 namespace DesktopApp
 {
     public partial class EngineeringRequestWindow : Window
     {
         private readonly RequestService _requestService;
+        private readonly ILogger<EngineeringRequestWindow> _logger;
         private RequestModel _currentRequest;
         private bool _isEditMode;
 
-        // Constructor for DI (New Request)
-        public EngineeringRequestWindow(RequestService requestService) : this(requestService, null)
+        public EngineeringRequestWindow(RequestService requestService, ILogger<EngineeringRequestWindow> logger) : this(requestService, null, logger)
         {
         }
 
-        // Constructor for Edit Mode (or Manual creation)
-        public EngineeringRequestWindow(RequestService requestService, RequestModel requestToEdit)
+        public EngineeringRequestWindow(RequestService requestService, RequestModel requestToEdit, ILogger<EngineeringRequestWindow> logger)
         {
             InitializeComponent();
             _requestService = requestService;
+            _logger = logger;
             
             if (requestToEdit != null)
             {
                 _currentRequest = requestToEdit;
                 _isEditMode = true;
+                _logger.LogInformation("EngineeringRequestWindow opened in Edit mode for ID: {Id}", requestToEdit.Id);
                 LoadRequestData();
             }
             else
             {
                 _currentRequest = new RequestModel();
                 _isEditMode = false;
+                _logger.LogInformation("EngineeringRequestWindow opened in Create mode");
                 dpLogInDate.SelectedDate = DateTime.Today;
                 LoadNextEwrNumber();
             }
@@ -47,18 +50,18 @@ namespace DesktopApp
             }
             catch (Exception ex)
             {
-                 MessageBox.Show($"Error generating EWR Number: {ex.Message}");
+                _logger.LogError(ex, "Error generating next EWR number");
+                MessageBox.Show($"Error generating EWR Number: {ex.Message}");
             }
         }
 
         private void LoadRequestData()
         {
-            // Populate fields from _currentRequest
             txtEwrNumber.Text = _currentRequest.EwrNumber;
             txtCoNumber.Text = _currentRequest.CoNumber;
             txtDevNumber.Text = _currentRequest.DevNumber;
             txtCustomer.Text = _currentRequest.Customer;
-            txtRequestedBy.Text = _currentRequest.PreparedBy;
+            txtRequestedBy.Text = _currentRequest.RequestedBy;
             dpLogInDate.SelectedDate = _currentRequest.RequestDate;
             dpDateNeeded.SelectedDate = _currentRequest.DateNeeded;
             txtModel.Text = _currentRequest.ModelNumber;
@@ -70,17 +73,25 @@ namespace DesktopApp
             btnSubmit.Content = "Update Request";
         }
 
+        private void btnBack_Click(object sender, RoutedEventArgs e)
+        {
+            _logger.LogInformation("Back button clicked, closing EngineeringRequestWindow");
+            this.Close();
+        }
+
         private async void btnSubmit_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                // Update model from UI
+                _logger.LogInformation("Submit button clicked. Mode: {Mode}", _isEditMode ? "Edit" : "Create");
+
                 _currentRequest.RequestType = "EWR";
                 _currentRequest.EwrNumber = txtEwrNumber.Text;
                 _currentRequest.CoNumber = txtCoNumber.Text;
                 _currentRequest.DevNumber = txtDevNumber.Text;
                 _currentRequest.Customer = txtCustomer.Text;
                 _currentRequest.PreparedBy = txtRequestedBy.Text;
+                _currentRequest.RequestedBy = txtRequestedBy.Text;
                 _currentRequest.RequestDate = dpLogInDate.SelectedDate ?? DateTime.Today;
                 _currentRequest.DateNeeded = dpDateNeeded.SelectedDate;
                 _currentRequest.ModelNumber = txtModel.Text;
@@ -92,18 +103,21 @@ namespace DesktopApp
                 if (_isEditMode)
                 {
                     await _requestService.UpdateRequestAsync(_currentRequest);
-                    MessageBox.Show($"Engineering Work Request Updated!\nID: {_currentRequest.Id}", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                    _logger.LogInformation("Successfully updated Request ID: {Id}", _currentRequest.Id);
+                    MessageBox.Show($"Engineering Work Request Updated!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 else
                 {
                     int newId = await _requestService.SaveRequestAsync(_currentRequest);
-                    MessageBox.Show($"Engineering Work Request Saved!\nID: {newId}", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                    _logger.LogInformation("Successfully saved new Request ID: {Id}", newId);
+                    MessageBox.Show($"Engineering Work Request Saved!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 
                 this.Close();
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error saving request");
                 MessageBox.Show($"Error saving request:\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
